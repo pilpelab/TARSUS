@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TARSUS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="TARSUS finds single amino acid substitutions in mass spectrometry data, checks each against its unsubstituted peptide and localizes it to one residue. Runs on an LSF cluster.">
+<meta name="description" content="TARSUS finds amino acid substitutions in mass spectrometry data: places where a protein carries a different amino acid than its gene encodes. Runs on an LSF computing cluster.">
 <script>
 (function () {
   try {
@@ -329,17 +329,26 @@ section + section { border-top: 1px solid var(--line); }
 .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--line); background: var(--surface); }
 .sw.key { background: var(--accent-soft); border-color: var(--accent); }
 .sw.sel { border: 2px solid var(--mark); }
-.step-detail {
-  margin-top: 16px; padding: 16px; border-radius: var(--radius);
-  background: var(--sunken); border: 1px solid var(--line);
-  display: grid; gap: 8px; min-height: 120px;
+.checks { list-style: none; margin: -12px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.checks li {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start;
+  padding: 12px 14px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid var(--accent); font-size: 14.5px;
 }
-.sd-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.sd-num { font: 800 1.1rem/1 var(--font-mono); color: var(--accent-ink); background: var(--accent); padding: 5px 9px; border-radius: 6px; }
-.sd-name { font: 700 1.1rem/1.2 var(--font-display); }
-.sd-text { max-width: 75ch; }
-.sd-tool { font-size: 13px; color: var(--muted); }
-.sd-tool b { color: var(--ink); font-weight: 600; }
+.checks .k { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 0.9rem/1 var(--font-mono); color: var(--accent-ink); background: var(--accent); }
+@media (max-width: 760px) { .checks { grid-template-columns: minmax(0, 1fr); } }
+.pipe-hint { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.step-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.step-list li {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 12px 14px; border-radius: var(--radius); background: var(--sunken); border: 1px solid var(--line);
+  scroll-margin-top: 88px;
+}
+.step-list li.key { background: var(--accent-soft); border-color: var(--accent); }
+.step-list li.sel { box-shadow: 0 0 0 2.5px var(--mark); }
+.sl-num { font: 800 0.95rem/1 var(--font-mono); color: var(--accent-ink); background: var(--accent); padding: 6px 0; border-radius: 6px; text-align: center; }
+.sl-name { font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sl-text { margin-top: 4px; max-width: 80ch; }
+.sl-tool { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
 /* Can / cannot */
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -540,14 +549,14 @@ footer p { overflow-wrap: anywhere; }
       <p class="eyebrow">Proteomics pipeline · open source · MIT</p>
       <h1 id="hero-title">TARSUS</h1>
       <p class="lab">Pilpel lab, Weizmann Institute of Science</p>
-      <p class="lede">Finds single amino acid substitutions in mass spectrometry data, checks each one against its unsubstituted peptide, and pins it to one residue. Runs on an LSF cluster.</p>
+      <p class="lede">Finds amino acid substitutions in mass spectrometry data: places where a protein carries a different amino acid than its gene encodes. A substitution is reported only if it fits its spectrum better than the normal peptide and can be pinned to one residue. Runs on a computing cluster (LSF).</p>
       <div class="banner" role="note">
-        <span class="big">166/166</span>
+        <span class="big">159/159</span>
         <span class="txt">
-          <span>shared spectra get the same substitution at the same position as the reference pipeline it reimplements.</span>
+          <span>Same answer as the original pipeline from the paper: on purified human GAPDH, every substituted peptide both pipelines find gets the same amino acid change at the same position.</span>
           <span class="row">
-            <span class="chip ok"><svg><use href="#i-check"/></svg>exact</span>
-            <a class="commit" href="https://github.com/pilpelab/TARSUS/commit/d3d43ff" title="Commit that produced this result"><svg><use href="#i-commit"/></svg>d3d43ff</a>
+            <span class="chip ok"><svg><use href="#i-check"/></svg>exact match</span>
+            <a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f" title="Code version that produced this result"><svg><use href="#i-commit"/></svg>616275f</a>
           </span>
         </span>
       </div>
@@ -561,11 +570,11 @@ footer p { overflow-wrap: anywhere; }
     <figure class="pep-card" aria-label="Example call from the GAPDH run">
       <div class="cap">
         <h3>Example from the GAPDH run</h3>
-        <span class="chip accent">final table row</span>
+        <span class="chip accent">one row of the final table</span>
       </div>
       <div class="pep">
         <div class="pep-row">
-          <span class="pep-label">base</span>
+          <span class="pep-label">encoded</span>
           <span class="residues" aria-label="Base peptide VGVNGFGR">
             <span class="res">V</span><span class="res">G</span><span class="res">V</span><span class="res">N</span><span class="res hit base-hit">G</span><span class="res">F</span><span class="res">G</span><span class="res">R</span>
           </span>
@@ -575,7 +584,7 @@ footer p { overflow-wrap: anywhere; }
           <span class="shift-bar"><span>+58.0055 Da</span></span>
         </div>
         <div class="pep-row">
-          <span class="pep-label">variant</span>
+          <span class="pep-label">found</span>
           <span class="residues" aria-label="Substituted peptide VGVNDFGR">
             <span class="res">V</span><span class="res">G</span><span class="res">V</span><span class="res">N</span><span class="res hit">D</span><span class="res">F</span><span class="res">G</span><span class="res">R</span>
           </span>
@@ -584,12 +593,12 @@ footer p { overflow-wrap: anywhere; }
       <div class="pep-facts">
         <div class="fact"><div class="k">change</div><div class="v">G→D</div></div>
         <div class="fact"><div class="k">protein</div><div class="v">GAPDH</div></div>
-        <div class="fact"><div class="k">dpbp
-          <span class="tipwrap"><button type="button" class="tip" aria-label="What dpbp means">?</button><span class="pop">log10 of variant intensity over its base peptide's intensity. -2.60 means the variant is about 0.25% as abundant as the unsubstituted peptide.</span></span>
+        <div class="fact"><div class="k">abundance (dpbp)
+          <span class="tipwrap"><button type="button" class="tip" aria-label="What dpbp means">?</button><span class="pop">How abundant the substituted peptide is compared with the normal peptide, as log10 of their intensity ratio. -2.60 means about 0.25%: roughly 1 substituted copy for every 400 normal copies.</span></span>
         </div><div class="v">-2.60</div></div>
       </div>
       <div class="pep-src">
-        <span>Human GAPDH sample, full human proteome</span>
+        <span>Purified human GAPDH, searched against all human proteins</span>
         <a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f" title="Commit that produced this run"><svg><use href="#i-commit"/></svg>616275f</a>
       </div>
     </figure>
@@ -601,38 +610,39 @@ footer p { overflow-wrap: anywhere; }
   <div class="wrap">
     <div class="stats">
       <div class="stat">
-        <div class="n">166<small>/166</small></div>
-        <div class="l">Reference agreement
-          <span class="tipwrap"><button type="button" class="tip" aria-label="About reference agreement">?</button><span class="pop">Human GAPDH sample, 15 raw fractions, full human proteome, same inputs as the reference run. Both pipelines report 233 unique substituted spectra. 166 are shared, and all 166 agree on substitution and position. The 67 each side has alone are symmetric (67 vs 67), the pattern of a search-engine version difference, not of a logic error.</span></span>
+        <div class="n">159<small>/159</small></div>
+        <div class="l">Same answer as the original
+          <span class="tipwrap"><button type="button" class="tip" aria-label="About the comparison with the original pipeline">?</button><span class="pop">Purified human GAPDH: the same 15 raw files, searched against all human proteins, once with the original pipeline from the paper and once with TARSUS, counting candidate substituted peptides (before the last check). The original finds 195 different peptides, TARSUS finds 209, and 159 are found by both. For all 159 the amino acid change and its position are the same. Almost every peptide found by only one side rests on a single spectrum (34 of 36 and 48 of 50): borderline calls that the version of the search software (FragPipe) moves across the cutoff. Read 209 against 195 as the same result with different borderline calls, not as TARSUS finding more.</span></span>
         </div>
-        <div class="s">shared spectra, same substitution and position</div>
-        <div class="row"><span class="chip ok"><svg><use href="#i-check"/></svg>exact</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/d3d43ff"><svg><use href="#i-commit"/></svg>d3d43ff</a></div>
+        <div class="s">human GAPDH: peptides both pipelines find, same change at the same position</div>
+        <div class="row"><span class="chip ok"><svg><use href="#i-check"/></svg>exact match</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f"><svg><use href="#i-commit"/></svg>616275f</a></div>
+      </div>
+      <div class="stat">
+        <div class="n">3,922<small>/3,922</small></div>
+        <div class="l"><span><i>E. coli</i>: identical table</span>
+          <span class="tipwrap"><button type="button" class="tip" aria-label="About the E. coli comparison">?</button><span class="pop">E. coli K12 lysate (EVpar sample). TARSUS was given the original pipeline's own search results and built the substitution table from them. All 3,922 rows match the original's table: none missing, none extra. Starting from the same search results means any difference would have come from TARSUS itself.</span></span>
+        </div>
+        <div class="s">same search results in, same substitution table out</div>
+        <div class="row"><span class="chip ok"><svg><use href="#i-check"/></svg>identical</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/d3d43ff"><svg><use href="#i-commit"/></svg>d3d43ff</a></div>
       </div>
       <div class="stat">
         <div class="n">146<small>/152</small></div>
-        <div class="l">Published list recovered
-          <span class="tipwrap"><button type="button" class="tip" aria-label="About the published list">?</button><span class="pop">Unique substituted peptides in the published final list (Nature 2026, Supplementary Table 14) for four purified proteins: GAPDH, hemoglobin, PARK7, PRDX6. 146 of 152 are found by Step 7 (96%); 129 of 152 survive localization (85%).</span></span>
+        <div class="l">Paper's peptides found
+          <span class="tipwrap"><button type="button" class="tip" aria-label="About the published peptides">?</button><span class="pop">The paper (Nature 2026, Supplementary Table 14) lists 152 substituted peptides for four purified proteins: GAPDH, hemoglobin, PARK7 and PRDX6. TARSUS finds 146 of them as candidates (96%). 129 (85%) also pass the last check, which pins the change to one residue, so they are in the final table.</span></span>
         </div>
-        <div class="s">four purified proteins, Step 7 (96%)</div>
-        <div class="row"><span class="chip warn">129/152 after Step 11</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f"><svg><use href="#i-commit"/></svg>616275f</a></div>
-      </div>
-      <div class="stat">
-        <div class="n">415</div>
-        <div class="l">Tests passing
-          <span class="tipwrap"><button type="button" class="tip" aria-label="About the tests">?</button><span class="pop">Unit and evaluation tests: <code>uv run python -m pytest tests/unit tests/eval</code>. About 20 seconds, no cluster needed. The evaluation tests replay real E. coli and human GAPDH inputs against golden outputs.</span></span>
-        </div>
-        <div class="s">unit + evaluation, no cluster needed</div>
-        <div class="row"><span class="chip ok"><svg><use href="#i-check"/></svg>passing</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/5dbbb10"><svg><use href="#i-commit"/></svg>5dbbb10</a></div>
+        <div class="s">four purified proteins, found as candidates (96%)</div>
+        <div class="row"><span class="chip warn">129/152 in the final table</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f"><svg><use href="#i-commit"/></svg>616275f</a></div>
       </div>
       <div class="stat">
         <div class="n">2<small>h</small> 23<small>min</small></div>
-        <div class="l">Full run, start to finish
-          <span class="tipwrap"><button type="button" class="tip" aria-label="About the run time">?</button><span class="pop">Human GAPDH sample: 15 raw files against the full human proteome, every step on the cluster, 13:33 to 15:56. Your time depends on the number of raw files and how busy your cluster is.</span></span>
+        <div class="l">Time for a full run
+          <span class="tipwrap"><button type="button" class="tip" aria-label="About the run time">?</button><span class="pop">Purified human GAPDH: 15 raw files searched against all human proteins, every step on our cluster, from 13:33 to 15:56. Your time depends on how many raw files you have and how busy your cluster is.</span></span>
         </div>
-        <div class="s">15 raw files, full human proteome</div>
+        <div class="s">15 raw files, all human proteins</div>
         <div class="row"><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/d3d43ff"><svg><use href="#i-commit"/></svg>d3d43ff</a></div>
       </div>
     </div>
+    <p class="note">The short code next to a number (such as d3d43ff) names the exact code version that produced it. Click it to see that version on GitHub.</p>
   </div>
 </section>
 
@@ -642,21 +652,38 @@ footer p { overflow-wrap: anywhere; }
     <div class="sec-head">
       <p class="eyebrow">What it does</p>
       <h2 id="what-title">How it works</h2>
-      <p>Your first-pass identifications define the search space: every peptide found becomes all of its allowed single-residue variants. Each variant must then pass three checks: validation, base-peptide rescoring and localization. Click a step for detail.</p>
+      <p>TARSUS searches your data twice. The first search finds the normal peptides in your sample. TARSUS then writes out every version of those peptides with one amino acid changed and searches the data again for them. A substituted peptide is reported only if it passes three checks:</p>
     </div>
+    <ol class="checks" aria-label="The three checks">
+      <li><span class="k">1</span><span><b>Real match.</b> It explains its spectrum better than random peptides and better than any normal peptide, including normal peptides with common modifications.</span></li>
+      <li><span class="k">2</span><span><b>Beats the normal peptide.</b> On the same spectrum, it scores better than the peptide the gene encodes.</span></li>
+      <li><span class="k">3</span><span><b>One position.</b> The mass change points to one specific residue, clearly ahead of any other position.</span></li>
+    </ol>
+    <p class="pipe-hint">Every step is listed under the diagram. Tap a box to jump to its step.</p>
     <div class="pipe-box">
-<svg class="pipe-svg pipe-wide" viewBox="0 0 1086 222" role="group" aria-label="TARSUS pipeline, 12 steps in 7 stages"><defs><marker id="ahw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="stage" x="8" y="22">PREPARE</text><g class="node" data-step="1" tabindex="0" role="button" aria-pressed="false" aria-label="Step 1: Convert"><title>Step 1: Convert</title><rect class="box" x="8" y="40" width="128" height="44" rx="8"/><text class="num" x="18" y="56">1</text><text class="name" x="18" y="75">Convert</text></g><g class="node" data-step="2" tabindex="0" role="button" aria-pressed="false" aria-label="Step 2: Index spectra"><title>Step 2: Index spectra</title><rect class="box" x="8" y="102" width="128" height="44" rx="8"/><text class="num" x="18" y="118">2</text><text class="name" x="18" y="137">Index</text></g><path class="link" d="M72.0,86 V100" marker-end="url(#ahw)"/><text class="stage" x="164" y="22">SEARCH</text><g class="node" data-step="3a" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3a: First pass"><title>Step 3a: First pass</title><rect class="box" x="164" y="40" width="128" height="44" rx="8"/><text class="num" x="174" y="56">3a</text><text class="name" x="174" y="75">First pass</text></g><g class="node key" data-step="3b" tabindex="0" role="button" aria-pressed="true" aria-label="Step 3b: In-silico mutagenesis"><title>Step 3b: In-silico mutagenesis</title><rect class="box" x="164" y="102" width="128" height="44" rx="8"/><text class="num" x="174" y="118">3b</text><text class="name" x="174" y="137">Mutagenesis</text></g><path class="link" d="M228.0,86 V100" marker-end="url(#ahw)"/><g class="node" data-step="3c" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3c: Second pass"><title>Step 3c: Second pass</title><rect class="box" x="164" y="164" width="128" height="44" rx="8"/><text class="num" x="174" y="180">3c</text><text class="name" x="174" y="199">Second pass</text></g><path class="link" d="M228.0,148 V162" marker-end="url(#ahw)"/><path class="link" d="M136,124.0 H150.0 V62.0 H162" marker-end="url(#ahw)"/><text class="stage" x="320" y="22">VALIDATE</text><g class="node" data-step="4" tabindex="0" role="button" aria-pressed="false" aria-label="Step 4: Extract PSMs"><title>Step 4: Extract PSMs</title><rect class="box" x="320" y="40" width="128" height="44" rx="8"/><text class="num" x="330" y="56">4</text><text class="name" x="330" y="75">Extract PSMs</text></g><g class="node key" data-step="5" tabindex="0" role="button" aria-pressed="false" aria-label="Step 5: Variant validation"><title>Step 5: Variant validation</title><rect class="box" x="320" y="102" width="128" height="44" rx="8"/><text class="num" x="330" y="118">5</text><text class="name" x="330" y="137">Validate</text></g><path class="link" d="M384.0,86 V100" marker-end="url(#ahw)"/><g class="node" data-step="6" tabindex="0" role="button" aria-pressed="false" aria-label="Step 6: Aggregate"><title>Step 6: Aggregate</title><rect class="box" x="320" y="164" width="128" height="44" rx="8"/><text class="num" x="330" y="180">6</text><text class="name" x="330" y="199">Aggregate</text></g><path class="link" d="M384.0,148 V162" marker-end="url(#ahw)"/><path class="link" d="M292,186.0 H306.0 V62.0 H318" marker-end="url(#ahw)"/><text class="stage" x="476" y="22">ANALYZE</text><g class="node" data-step="7" tabindex="0" role="button" aria-pressed="false" aria-label="Step 7: Substitution table"><title>Step 7: Substitution table</title><rect class="box" x="476" y="40" width="128" height="44" rx="8"/><text class="num" x="486" y="56">7</text><text class="name" x="486" y="75">Subs table</text></g><path class="link" d="M448,186.0 H462.0 V62.0 H474" marker-end="url(#ahw)"/><text class="stage" x="632" y="22">BASE CHECK</text><g class="node" data-step="8" tabindex="0" role="button" aria-pressed="false" aria-label="Step 8: Base inputs"><title>Step 8: Base inputs</title><rect class="box" x="632" y="40" width="128" height="44" rx="8"/><text class="num" x="642" y="56">8</text><text class="name" x="642" y="75">Base inputs</text></g><g class="node key" data-step="9" tabindex="0" role="button" aria-pressed="false" aria-label="Step 9: Base rescoring"><title>Step 9: Base rescoring</title><rect class="box" x="632" y="102" width="128" height="44" rx="8"/><text class="num" x="642" y="118">9</text><text class="name" x="642" y="137">Base rescore</text></g><path class="link" d="M696.0,86 V100" marker-end="url(#ahw)"/><g class="node" data-step="10" tabindex="0" role="button" aria-pressed="false" aria-label="Step 10: Aggregate base"><title>Step 10: Aggregate base</title><rect class="box" x="632" y="164" width="128" height="44" rx="8"/><text class="num" x="642" y="180">10</text><text class="name" x="642" y="199">Aggregate</text></g><path class="link" d="M696.0,148 V162" marker-end="url(#ahw)"/><path class="link" d="M604,62.0 H630" marker-end="url(#ahw)"/><text class="stage" x="788" y="22">LOCALIZE</text><g class="node key" data-step="11" tabindex="0" role="button" aria-pressed="false" aria-label="Step 11: Localize"><title>Step 11: Localize</title><rect class="box" x="788" y="40" width="128" height="44" rx="8"/><text class="num" x="798" y="56">11</text><text class="name" x="798" y="75">Localize</text></g><path class="link" d="M760,186.0 H774.0 V62.0 H786" marker-end="url(#ahw)"/><path class="link" d="M852.0,86 V100" marker-end="url(#ahw)"/><g class="out"><rect x="788" y="102" width="128" height="40" rx="7"/><text x="798" y="119">subs_localized.csv</text><text class="sub" x="798" y="133">final table</text></g><text class="stage" x="944" y="22">REPORT</text><g class="node" data-step="12" tabindex="0" role="button" aria-pressed="false" aria-label="Step 12: Figures"><title>Step 12: Figures</title><rect class="box" x="944" y="40" width="128" height="44" rx="8"/><text class="num" x="954" y="56">12</text><text class="name" x="954" y="75">Figures</text></g><path class="link" d="M916,62.0 H942" marker-end="url(#ahw)"/><path class="link" d="M1008.0,86 V100" marker-end="url(#ahw)"/><g class="out"><rect x="944" y="102" width="128" height="40" rx="7"/><text x="954" y="119">12_visualize/</text><text class="sub" x="954" y="133">PNG figures</text></g></svg>
-<svg class="pipe-svg pipe-narrow" viewBox="0 0 340 646" role="group" aria-label="TARSUS pipeline, 12 steps in 7 stages"><defs><marker id="ahn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="stage" x="334" y="16" text-anchor="end">PREPARE</text><g class="node" data-step="1" tabindex="0" role="button" aria-pressed="false" aria-label="Step 1: Convert"><title>Step 1: Convert</title><rect class="box" x="8" y="26" width="98" height="40" rx="8"/><text class="num" x="18" y="42">1</text><text class="name" x="18" y="57">Convert</text></g><g class="node" data-step="2" tabindex="0" role="button" aria-pressed="false" aria-label="Step 2: Index spectra"><title>Step 2: Index spectra</title><rect class="box" x="120" y="26" width="98" height="40" rx="8"/><text class="num" x="130" y="42">2</text><text class="name" x="130" y="57">Index</text></g><path class="link" d="M107,46.0 H118" marker-end="url(#ahn)"/><text class="stage" x="334" y="108" text-anchor="end">SEARCH</text><g class="node" data-step="3a" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3a: First pass"><title>Step 3a: First pass</title><rect class="box" x="8" y="118" width="98" height="40" rx="8"/><text class="num" x="18" y="134">3a</text><text class="name" x="18" y="149">First pass</text></g><g class="node key" data-step="3b" tabindex="0" role="button" aria-pressed="true" aria-label="Step 3b: In-silico mutagenesis"><title>Step 3b: In-silico mutagenesis</title><rect class="box" x="120" y="118" width="98" height="40" rx="8"/><text class="num" x="130" y="134">3b</text><text class="name" x="130" y="149">Mutagenesis</text></g><path class="link" d="M107,138.0 H118" marker-end="url(#ahn)"/><g class="node" data-step="3c" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3c: Second pass"><title>Step 3c: Second pass</title><rect class="box" x="232" y="118" width="98" height="40" rx="8"/><text class="num" x="242" y="134">3c</text><text class="name" x="242" y="149">Second pass</text></g><path class="link" d="M219,138.0 H230" marker-end="url(#ahn)"/><path class="link" d="M169.0,67 V85.5 H57.0 V116" marker-end="url(#ahn)"/><text class="stage" x="334" y="200" text-anchor="end">VALIDATE</text><g class="node" data-step="4" tabindex="0" role="button" aria-pressed="false" aria-label="Step 4: Extract PSMs"><title>Step 4: Extract PSMs</title><rect class="box" x="8" y="210" width="98" height="40" rx="8"/><text class="num" x="18" y="226">4</text><text class="name" x="18" y="241">Extract PSMs</text></g><g class="node key" data-step="5" tabindex="0" role="button" aria-pressed="false" aria-label="Step 5: Variant validation"><title>Step 5: Variant validation</title><rect class="box" x="120" y="210" width="98" height="40" rx="8"/><text class="num" x="130" y="226">5</text><text class="name" x="130" y="241">Validate</text></g><path class="link" d="M107,230.0 H118" marker-end="url(#ahn)"/><g class="node" data-step="6" tabindex="0" role="button" aria-pressed="false" aria-label="Step 6: Aggregate"><title>Step 6: Aggregate</title><rect class="box" x="232" y="210" width="98" height="40" rx="8"/><text class="num" x="242" y="226">6</text><text class="name" x="242" y="241">Aggregate</text></g><path class="link" d="M219,230.0 H230" marker-end="url(#ahn)"/><path class="link" d="M281.0,159 V177.5 H57.0 V208" marker-end="url(#ahn)"/><text class="stage" x="334" y="292" text-anchor="end">ANALYZE</text><g class="node" data-step="7" tabindex="0" role="button" aria-pressed="false" aria-label="Step 7: Substitution table"><title>Step 7: Substitution table</title><rect class="box" x="8" y="302" width="98" height="40" rx="8"/><text class="num" x="18" y="318">7</text><text class="name" x="18" y="333">Subs table</text></g><path class="link" d="M281.0,251 V269.5 H57.0 V300" marker-end="url(#ahn)"/><text class="stage" x="334" y="384" text-anchor="end">BASE CHECK</text><g class="node" data-step="8" tabindex="0" role="button" aria-pressed="false" aria-label="Step 8: Base inputs"><title>Step 8: Base inputs</title><rect class="box" x="8" y="394" width="98" height="40" rx="8"/><text class="num" x="18" y="410">8</text><text class="name" x="18" y="425">Base inputs</text></g><g class="node key" data-step="9" tabindex="0" role="button" aria-pressed="false" aria-label="Step 9: Base rescoring"><title>Step 9: Base rescoring</title><rect class="box" x="120" y="394" width="98" height="40" rx="8"/><text class="num" x="130" y="410">9</text><text class="name" x="130" y="425">Base rescore</text></g><path class="link" d="M107,414.0 H118" marker-end="url(#ahn)"/><g class="node" data-step="10" tabindex="0" role="button" aria-pressed="false" aria-label="Step 10: Aggregate base"><title>Step 10: Aggregate base</title><rect class="box" x="232" y="394" width="98" height="40" rx="8"/><text class="num" x="242" y="410">10</text><text class="name" x="242" y="425">Aggregate</text></g><path class="link" d="M219,414.0 H230" marker-end="url(#ahn)"/><path class="link" d="M57.0,343 V361.5 H57.0 V392" marker-end="url(#ahn)"/><text class="stage" x="334" y="476" text-anchor="end">LOCALIZE</text><g class="node key" data-step="11" tabindex="0" role="button" aria-pressed="false" aria-label="Step 11: Localize"><title>Step 11: Localize</title><rect class="box" x="8" y="486" width="98" height="40" rx="8"/><text class="num" x="18" y="502">11</text><text class="name" x="18" y="517">Localize</text></g><path class="link" d="M281.0,435 V453.5 H57.0 V484" marker-end="url(#ahn)"/><path class="link" d="M107,506.0 H126" marker-end="url(#ahn)"/><g class="out"><rect x="128" y="486" width="208" height="40" rx="7"/><text x="138" y="503">subs_localized.csv</text><text class="sub" x="138" y="517">final table</text></g><text class="stage" x="334" y="568" text-anchor="end">REPORT</text><g class="node" data-step="12" tabindex="0" role="button" aria-pressed="false" aria-label="Step 12: Figures"><title>Step 12: Figures</title><rect class="box" x="8" y="578" width="98" height="40" rx="8"/><text class="num" x="18" y="594">12</text><text class="name" x="18" y="609">Figures</text></g><path class="link" d="M57.0,527 V545.5 H57.0 V576" marker-end="url(#ahn)"/><path class="link" d="M107,598.0 H126" marker-end="url(#ahn)"/><g class="out"><rect x="128" y="578" width="208" height="40" rx="7"/><text x="138" y="595">12_visualize/</text><text class="sub" x="138" y="609">PNG figures</text></g></svg>
+<svg class="pipe-svg pipe-wide" viewBox="0 0 1086 222" role="group" aria-label="TARSUS pipeline, 12 steps in 7 stages"><defs><marker id="ahw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="stage" x="8" y="22">PREPARE</text><g class="node" data-step="1" tabindex="0" role="button" aria-pressed="false" aria-label="Step 1: Convert"><title>Step 1: Convert</title><rect class="box" x="8" y="40" width="128" height="44" rx="8"/><text class="num" x="18" y="56">1</text><text class="name" x="18" y="75">Convert</text></g><g class="node" data-step="2" tabindex="0" role="button" aria-pressed="false" aria-label="Step 2: Index spectra"><title>Step 2: Index spectra</title><rect class="box" x="8" y="102" width="128" height="44" rx="8"/><text class="num" x="18" y="118">2</text><text class="name" x="18" y="137">Index</text></g><path class="link" d="M72.0,86 V100" marker-end="url(#ahw)"/><text class="stage" x="164" y="22">SEARCH</text><g class="node" data-step="3a" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3a: First pass"><title>Step 3a: First pass</title><rect class="box" x="164" y="40" width="128" height="44" rx="8"/><text class="num" x="174" y="56">3a</text><text class="name" x="174" y="75">First pass</text></g><g class="node key" data-step="3b" tabindex="0" role="button" aria-pressed="true" aria-label="Step 3b: In-silico mutagenesis"><title>Step 3b: In-silico mutagenesis</title><rect class="box" x="164" y="102" width="128" height="44" rx="8"/><text class="num" x="174" y="118">3b</text><text class="name" x="174" y="137">Mutagenesis</text></g><path class="link" d="M228.0,86 V100" marker-end="url(#ahw)"/><g class="node" data-step="3c" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3c: Second pass"><title>Step 3c: Second pass</title><rect class="box" x="164" y="164" width="128" height="44" rx="8"/><text class="num" x="174" y="180">3c</text><text class="name" x="174" y="199">Second pass</text></g><path class="link" d="M228.0,148 V162" marker-end="url(#ahw)"/><path class="link" d="M136,124.0 H150.0 V62.0 H162" marker-end="url(#ahw)"/><text class="stage" x="320" y="22">VALIDATE</text><g class="node" data-step="4" tabindex="0" role="button" aria-pressed="false" aria-label="Step 4: List matches"><title>Step 4: List matches</title><rect class="box" x="320" y="40" width="128" height="44" rx="8"/><text class="num" x="330" y="56">4</text><text class="name" x="330" y="75">List matches</text></g><g class="node key" data-step="5" tabindex="0" role="button" aria-pressed="false" aria-label="Step 5: Check 1, real match"><title>Step 5: Check 1, real match</title><rect class="box" x="320" y="102" width="128" height="44" rx="8"/><text class="num" x="330" y="118">5</text><text class="name" x="330" y="137">Check 1</text></g><path class="link" d="M384.0,86 V100" marker-end="url(#ahw)"/><g class="node" data-step="6" tabindex="0" role="button" aria-pressed="false" aria-label="Step 6: Collect check 1 results"><title>Step 6: Collect check 1 results</title><rect class="box" x="320" y="164" width="128" height="44" rx="8"/><text class="num" x="330" y="180">6</text><text class="name" x="330" y="199">Collect</text></g><path class="link" d="M384.0,148 V162" marker-end="url(#ahw)"/><path class="link" d="M292,186.0 H306.0 V62.0 H318" marker-end="url(#ahw)"/><text class="stage" x="476" y="22">ANALYZE</text><g class="node" data-step="7" tabindex="0" role="button" aria-pressed="false" aria-label="Step 7: Substitution table"><title>Step 7: Substitution table</title><rect class="box" x="476" y="40" width="128" height="44" rx="8"/><text class="num" x="486" y="56">7</text><text class="name" x="486" y="75">Subs table</text></g><path class="link" d="M448,186.0 H462.0 V62.0 H474" marker-end="url(#ahw)"/><text class="stage" x="632" y="22">BASE CHECK</text><g class="node" data-step="8" tabindex="0" role="button" aria-pressed="false" aria-label="Step 8: Prepare check 2"><title>Step 8: Prepare check 2</title><rect class="box" x="632" y="40" width="128" height="44" rx="8"/><text class="num" x="642" y="56">8</text><text class="name" x="642" y="75">Prepare</text></g><g class="node key" data-step="9" tabindex="0" role="button" aria-pressed="false" aria-label="Step 9: Check 2, beats the normal peptide"><title>Step 9: Check 2, beats the normal peptide</title><rect class="box" x="632" y="102" width="128" height="44" rx="8"/><text class="num" x="642" y="118">9</text><text class="name" x="642" y="137">Check 2</text></g><path class="link" d="M696.0,86 V100" marker-end="url(#ahw)"/><g class="node" data-step="10" tabindex="0" role="button" aria-pressed="false" aria-label="Step 10: Collect check 2 results"><title>Step 10: Collect check 2 results</title><rect class="box" x="632" y="164" width="128" height="44" rx="8"/><text class="num" x="642" y="180">10</text><text class="name" x="642" y="199">Collect</text></g><path class="link" d="M696.0,148 V162" marker-end="url(#ahw)"/><path class="link" d="M604,62.0 H630" marker-end="url(#ahw)"/><text class="stage" x="788" y="22">LOCALIZE</text><g class="node key" data-step="11" tabindex="0" role="button" aria-pressed="false" aria-label="Step 11: Check 3, one position"><title>Step 11: Check 3, one position</title><rect class="box" x="788" y="40" width="128" height="44" rx="8"/><text class="num" x="798" y="56">11</text><text class="name" x="798" y="75">Check 3</text></g><path class="link" d="M760,186.0 H774.0 V62.0 H786" marker-end="url(#ahw)"/><path class="link" d="M852.0,86 V100" marker-end="url(#ahw)"/><g class="out"><rect x="788" y="102" width="128" height="40" rx="7"/><text x="798" y="119">subs_localized.csv</text><text class="sub" x="798" y="133">final table</text></g><text class="stage" x="944" y="22">REPORT</text><g class="node" data-step="12" tabindex="0" role="button" aria-pressed="false" aria-label="Step 12: Figures"><title>Step 12: Figures</title><rect class="box" x="944" y="40" width="128" height="44" rx="8"/><text class="num" x="954" y="56">12</text><text class="name" x="954" y="75">Figures</text></g><path class="link" d="M916,62.0 H942" marker-end="url(#ahw)"/><path class="link" d="M1008.0,86 V100" marker-end="url(#ahw)"/><g class="out"><rect x="944" y="102" width="128" height="40" rx="7"/><text x="954" y="119">12_visualize/</text><text class="sub" x="954" y="133">PNG figures</text></g></svg>
+<svg class="pipe-svg pipe-narrow" viewBox="0 0 340 646" role="group" aria-label="TARSUS pipeline, 12 steps in 7 stages"><defs><marker id="ahn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="stage" x="334" y="16" text-anchor="end">PREPARE</text><g class="node" data-step="1" tabindex="0" role="button" aria-pressed="false" aria-label="Step 1: Convert"><title>Step 1: Convert</title><rect class="box" x="8" y="26" width="98" height="40" rx="8"/><text class="num" x="18" y="42">1</text><text class="name" x="18" y="57">Convert</text></g><g class="node" data-step="2" tabindex="0" role="button" aria-pressed="false" aria-label="Step 2: Index spectra"><title>Step 2: Index spectra</title><rect class="box" x="120" y="26" width="98" height="40" rx="8"/><text class="num" x="130" y="42">2</text><text class="name" x="130" y="57">Index</text></g><path class="link" d="M107,46.0 H118" marker-end="url(#ahn)"/><text class="stage" x="334" y="108" text-anchor="end">SEARCH</text><g class="node" data-step="3a" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3a: First pass"><title>Step 3a: First pass</title><rect class="box" x="8" y="118" width="98" height="40" rx="8"/><text class="num" x="18" y="134">3a</text><text class="name" x="18" y="149">First pass</text></g><g class="node key" data-step="3b" tabindex="0" role="button" aria-pressed="true" aria-label="Step 3b: In-silico mutagenesis"><title>Step 3b: In-silico mutagenesis</title><rect class="box" x="120" y="118" width="98" height="40" rx="8"/><text class="num" x="130" y="134">3b</text><text class="name" x="130" y="149">Mutagenesis</text></g><path class="link" d="M107,138.0 H118" marker-end="url(#ahn)"/><g class="node" data-step="3c" tabindex="0" role="button" aria-pressed="false" aria-label="Step 3c: Second pass"><title>Step 3c: Second pass</title><rect class="box" x="232" y="118" width="98" height="40" rx="8"/><text class="num" x="242" y="134">3c</text><text class="name" x="242" y="149">Second pass</text></g><path class="link" d="M219,138.0 H230" marker-end="url(#ahn)"/><path class="link" d="M169.0,67 V85.5 H57.0 V116" marker-end="url(#ahn)"/><text class="stage" x="334" y="200" text-anchor="end">VALIDATE</text><g class="node" data-step="4" tabindex="0" role="button" aria-pressed="false" aria-label="Step 4: List matches"><title>Step 4: List matches</title><rect class="box" x="8" y="210" width="98" height="40" rx="8"/><text class="num" x="18" y="226">4</text><text class="name" x="18" y="241">List matches</text></g><g class="node key" data-step="5" tabindex="0" role="button" aria-pressed="false" aria-label="Step 5: Check 1, real match"><title>Step 5: Check 1, real match</title><rect class="box" x="120" y="210" width="98" height="40" rx="8"/><text class="num" x="130" y="226">5</text><text class="name" x="130" y="241">Check 1</text></g><path class="link" d="M107,230.0 H118" marker-end="url(#ahn)"/><g class="node" data-step="6" tabindex="0" role="button" aria-pressed="false" aria-label="Step 6: Collect check 1 results"><title>Step 6: Collect check 1 results</title><rect class="box" x="232" y="210" width="98" height="40" rx="8"/><text class="num" x="242" y="226">6</text><text class="name" x="242" y="241">Collect</text></g><path class="link" d="M219,230.0 H230" marker-end="url(#ahn)"/><path class="link" d="M281.0,159 V177.5 H57.0 V208" marker-end="url(#ahn)"/><text class="stage" x="334" y="292" text-anchor="end">ANALYZE</text><g class="node" data-step="7" tabindex="0" role="button" aria-pressed="false" aria-label="Step 7: Substitution table"><title>Step 7: Substitution table</title><rect class="box" x="8" y="302" width="98" height="40" rx="8"/><text class="num" x="18" y="318">7</text><text class="name" x="18" y="333">Subs table</text></g><path class="link" d="M281.0,251 V269.5 H57.0 V300" marker-end="url(#ahn)"/><text class="stage" x="334" y="384" text-anchor="end">BASE CHECK</text><g class="node" data-step="8" tabindex="0" role="button" aria-pressed="false" aria-label="Step 8: Prepare check 2"><title>Step 8: Prepare check 2</title><rect class="box" x="8" y="394" width="98" height="40" rx="8"/><text class="num" x="18" y="410">8</text><text class="name" x="18" y="425">Prepare</text></g><g class="node key" data-step="9" tabindex="0" role="button" aria-pressed="false" aria-label="Step 9: Check 2, beats the normal peptide"><title>Step 9: Check 2, beats the normal peptide</title><rect class="box" x="120" y="394" width="98" height="40" rx="8"/><text class="num" x="130" y="410">9</text><text class="name" x="130" y="425">Check 2</text></g><path class="link" d="M107,414.0 H118" marker-end="url(#ahn)"/><g class="node" data-step="10" tabindex="0" role="button" aria-pressed="false" aria-label="Step 10: Collect check 2 results"><title>Step 10: Collect check 2 results</title><rect class="box" x="232" y="394" width="98" height="40" rx="8"/><text class="num" x="242" y="410">10</text><text class="name" x="242" y="425">Collect</text></g><path class="link" d="M219,414.0 H230" marker-end="url(#ahn)"/><path class="link" d="M57.0,343 V361.5 H57.0 V392" marker-end="url(#ahn)"/><text class="stage" x="334" y="476" text-anchor="end">LOCALIZE</text><g class="node key" data-step="11" tabindex="0" role="button" aria-pressed="false" aria-label="Step 11: Check 3, one position"><title>Step 11: Check 3, one position</title><rect class="box" x="8" y="486" width="98" height="40" rx="8"/><text class="num" x="18" y="502">11</text><text class="name" x="18" y="517">Check 3</text></g><path class="link" d="M281.0,435 V453.5 H57.0 V484" marker-end="url(#ahn)"/><path class="link" d="M107,506.0 H126" marker-end="url(#ahn)"/><g class="out"><rect x="128" y="486" width="208" height="40" rx="7"/><text x="138" y="503">subs_localized.csv</text><text class="sub" x="138" y="517">final table</text></g><text class="stage" x="334" y="568" text-anchor="end">REPORT</text><g class="node" data-step="12" tabindex="0" role="button" aria-pressed="false" aria-label="Step 12: Figures"><title>Step 12: Figures</title><rect class="box" x="8" y="578" width="98" height="40" rx="8"/><text class="num" x="18" y="594">12</text><text class="name" x="18" y="609">Figures</text></g><path class="link" d="M57.0,527 V545.5 H57.0 V576" marker-end="url(#ahn)"/><path class="link" d="M107,598.0 H126" marker-end="url(#ahn)"/><g class="out"><rect x="128" y="578" width="208" height="40" rx="7"/><text x="138" y="595">12_visualize/</text><text class="sub" x="138" y="609">PNG figures</text></g></svg>
       <div class="pipe-legend">
         <span><span class="sw"></span>step</span>
         <span><span class="sw key"></span>where a substitution is created or tested</span>
         <span><span class="sw sel"></span>selected</span>
       </div>
-      <div class="step-detail" id="step-detail" aria-live="polite">
-        <div class="sd-head"><span class="sd-num" id="sd-num">3b</span><span class="sd-name" id="sd-name">In-silico mutagenesis</span><span class="chip accent" id="sd-stage">SEARCH</span></div>
-        <p class="sd-text" id="sd-text">Every peptide the first pass identified becomes all of its allowed single amino acid variants, and those variants become the second-pass search database. You don't supply a candidate list; it comes from what your first pass found.</p>
-        <p class="sd-tool" id="sd-tool"><b>Runs:</b> TARSUS (Python), with a configurable substitution exclusion matrix</p>
-      </div>
+      <ol class="step-list" aria-label="All steps, in order">
+        <li id="step-1" data-step="1"><span class="sl-num">1</span><div><p class="sl-name">Convert <span class="chip none">prepare</span></p><p class="sl-text">Converts each Thermo <code>.raw</code> file to mzML, an open file format the other tools can read. One cluster job per file.</p><p class="sl-tool">Tool: ThermoRawFileParser</p></div></li>
+        <li id="step-2" data-step="2"><span class="sl-num">2</span><div><p class="sl-name">Index spectra <span class="chip none">prepare</span></p><p class="sl-text">Builds an index of every spectrum, so later steps can fetch any single spectrum by its file, scan number and charge.</p><p class="sl-tool">Tool: PepQuery</p></div></li>
+        <li id="step-3a" data-step="3a"><span class="sl-num">3a</span><div><p class="sl-name">First pass <span class="chip none">search</span></p><p class="sl-text">The first search: a standard database search against your organism's proteins. It finds the normal peptides in your sample.</p><p class="sl-tool">Tool: FragPipe (MSFragger, MSBooster)</p></div></li>
+        <li id="step-3b" data-step="3b" class="key sel"><span class="sl-num">3b</span><div><p class="sl-name">In-silico mutagenesis <span class="chip accent">search</span></p><p class="sl-text">Takes every peptide the first search found and writes out all its versions with one amino acid changed. You don't supply a candidate list: it comes from your own data. 14 changes are skipped because a common chemical modification gives the same or almost the same mass (for example N→D looks like deamidation).</p><p class="sl-tool">Tool: TARSUS, with an editable list of skipped changes</p></div></li>
+        <li id="step-3c" data-step="3c"><span class="sl-num">3c</span><div><p class="sl-name">Second pass <span class="chip none">search</span></p><p class="sl-text">Searches the spectra the first search could not explain, this time for the substituted peptides from step 3b.</p><p class="sl-tool">Tool: FragPipe (MSFragger)</p></div></li>
+        <li id="step-4" data-step="4"><span class="sl-num">4</span><div><p class="sl-name">List matches <span class="chip none">validate</span></p><p class="sl-text">Lists every substituted-peptide hit together with the exact spectrum it came from, ready for check 1.</p><p class="sl-tool">Tool: TARSUS</p></div></li>
+        <li id="step-5" data-step="5" class="key"><span class="sl-num">5</span><div><p class="sl-name">Check 1: real match <span class="chip accent">validate</span></p><p class="sl-text">Tests each hit on its own spectrum. The substituted peptide must score better than random peptides and better than any normal peptide, including normal peptides with common modifications. Runs as many small cluster jobs.</p><p class="sl-tool">Tool: PepQuery</p></div></li>
+        <li id="step-6" data-step="6"><span class="sl-num">6</span><div><p class="sl-name">Collect <span class="chip none">validate</span></p><p class="sl-text">Gathers all check 1 results in one place, with the fragment ions matched in each spectrum.</p><p class="sl-tool">Tool: PepQuery outputs, PDV</p></div></li>
+        <li id="step-7" data-step="7"><span class="sl-num">7</span><div><p class="sl-name">Substitution table <span class="chip none">analyze</span></p><p class="sl-text">Keeps the hits that passed check 1 and whose changed residue is covered by matched fragment ions. Links each one to its normal peptide and computes how abundant it is (dpbp).</p><p class="sl-tool">Tool: TARSUS</p></div></li>
+        <li id="step-8" data-step="8"><span class="sl-num">8</span><div><p class="sl-name">Prepare check 2 <span class="chip none">base check</span></p><p class="sl-text">Prepares the same spectra to be scored with the normal peptide instead, in every form it could take (with or without Met oxidation and Cys carbamidomethylation).</p><p class="sl-tool">Tool: TARSUS</p></div></li>
+        <li id="step-9" data-step="9" class="key"><span class="sl-num">9</span><div><p class="sl-name">Check 2: beats the normal peptide <span class="chip accent">base check</span></p><p class="sl-text">Scores each spectrum with the normal peptide. A substitution is kept later only if the substituted peptide explains its spectrum better than the normal one.</p><p class="sl-tool">Tool: PepQuery</p></div></li>
+        <li id="step-10" data-step="10"><span class="sl-num">10</span><div><p class="sl-name">Collect <span class="chip none">base check</span></p><p class="sl-text">Gathers the normal-peptide scores in one place.</p><p class="sl-tool">Tool: PepQuery outputs</p></div></li>
+        <li id="step-11" data-step="11" class="key"><span class="sl-num">11</span><div><p class="sl-name">Check 3: one position <span class="chip accent">localize</span></p><p class="sl-text">Keeps a substitution only if it passed check 2 and the mass change sits on the expected residue, clearly ahead of any other position. Writes the final table, <code>subs_localized.csv</code>.</p><p class="sl-tool">Tool: PyAscore</p></div></li>
+        <li id="step-12" data-step="12"><span class="sl-num">12</span><div><p class="sl-name">Figures <span class="chip none">report</span></p><p class="sl-text">Draws the figures shown further down: protein burden, top substitutions, substitution matrix, codon heatmap (needs <code>--cds</code>) and an abundance distribution.</p><p class="sl-tool">Tool: matplotlib, seaborn</p></div></li>
+      </ol>
     </div>
   </div>
 </section>
@@ -672,26 +699,26 @@ footer p { overflow-wrap: anywhere; }
       <div class="panel">
         <h3><span class="dot ok"></span>Can</h3>
         <ul class="items">
-          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Search any proteome you supply as FASTA. Validated on human and <i>E. coli</i>.</span></li>
-          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Check every variant against its unsubstituted (base) peptide before it is reported.</span></li>
-          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Localize each substitution to one residue with PyAscore.</span></li>
-          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Report abundance: variant over base peptide intensity (<code>dpbp</code>) for every call.</span></li>
-          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Map substitutions back to codons when you give a CDS FASTA (64 × 19 heatmap).</span></li>
-          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Resume a stopped run and record the exact code version that produced it.</span></li>
+          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Works for any organism: you give it that organism's protein sequences as a FASTA file. Tested on human and <i>E. coli</i>.</span></li>
+          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Reports a substitution only if it fits its spectrum better than the normal peptide (the one the gene encodes).</span></li>
+          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Pins each substitution to one residue in the peptide (with PyAscore).</span></li>
+          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Says how abundant each substituted peptide is compared with its normal peptide (<code>dpbp</code>: -2 means 1%).</span></li>
+          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">Shows which codon each substitution came from, if you also give the gene coding sequences (CDS FASTA).</span></li>
+          <li class="ok"><svg><use href="#i-check"/></svg><span class="t">If a run stops, the same command continues it from where it stopped. Every run records the code version that made it.</span></li>
         </ul>
       </div>
       <div class="panel">
         <h3><span class="dot none"></span>Cannot, or needs from you</h3>
         <ul class="items">
-          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Needs an LSF cluster (<code>bsub</code>) on Linux x86_64 with a shared filesystem. There is no local mode for a full run.
-            <span class="tipwrap"><button type="button" class="tip" aria-label="Why LSF">?</button><span class="pop">One master job sends thousands of PepQuery and FragPipe jobs to the cluster. Compute nodes must see the same paths as the login node. Only <code>tarsus convert --local</code> runs without LSF.</span></span></span></li>
-          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Reads Thermo <code>.raw</code> files only.</span></li>
-          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">One substitution per peptide.</span></li>
-          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Cannot tell Ile from Leu at the destination: reported as <code>I/L</code>.
-            <span class="tipwrap"><button type="button" class="tip" aria-label="About I/L">?</button><span class="pop">Ile and Leu have the same mass (113.08406 Da). The origin residue is known from the genome; the destination is seen only by mass.</span></span></span></li>
-          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">MSFragger and IonQuant are not included: each lab downloads them under their academic license.</span></li>
-          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">The default MSBooster mode needs internet from compute nodes. Use <code>--msbooster-models dia-nn</code> when they are offline.</span></li>
-          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Some substitution classes are excluded by design (for example D→N and N→D), set in a configurable matrix.</span></li>
+          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Needs a Linux computing cluster that uses LSF (the <code>bsub</code> command), where every machine sees the same files. A full run cannot run on a laptop.
+            <span class="tipwrap"><button type="button" class="tip" aria-label="Why a cluster">?</button><span class="pop">One main job sends thousands of small PepQuery and FragPipe jobs to the cluster, and every machine must reach the same folders. Only the file conversion step (<code>tarsus convert --local</code>) runs without a cluster.</span></span></span></li>
+          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Reads Thermo Fisher instrument files (<code>.raw</code>) only. Data from other instruments, such as Bruker timsTOF, is not supported.</span></li>
+          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Finds at most one substitution per peptide.</span></li>
+          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Cannot tell isoleucine (I) from leucine (L) when either is the new amino acid: it reports <code>I/L</code>.
+            <span class="tipwrap"><button type="button" class="tip" aria-label="About I/L">?</button><span class="pop">I and L have exactly the same mass (113.08406 Da), and mass is all the instrument sees. The original amino acid is known from the protein sequence, so only the new one is ambiguous.</span></span></span></li>
+          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">Two of the tools it uses, MSFragger and IonQuant, are free for academic use, but their license means each lab downloads them itself.</span></li>
+          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">By default, one step (MSBooster, which rescores search hits with predicted spectra) uses an online prediction service. If your cluster's compute nodes have no internet, add <code>--msbooster-models dia-nn</code> to use built-in models.</span></li>
+          <li class="none"><svg><use href="#i-minus"/></svg><span class="t">14 changes are never searched, for example N→D and F→M, because a common chemical modification gives the same or almost the same mass (N→D looks like deamidation). The list is a file you can edit.</span></li>
         </ul>
       </div>
     </div>
@@ -704,22 +731,23 @@ footer p { overflow-wrap: anywhere; }
     <div class="sec-head">
       <p class="eyebrow">Input</p>
       <h2 id="input-title">What you give it</h2>
+      <p>One command. You give it your organism's proteins, your raw files and a folder for the results:</p>
       <p><code>uv run tarsus run --fasta proteome.fasta -i run1.raw -i run2.raw -o out/</code></p>
     </div>
     <p class="group-label">Required</p>
     <div class="flags">
-      <div class="flag req"><div class="row"><span class="f">--fasta</span><span class="chip accent">required</span></div><p class="d">Reference proteome FASTA (<code>.fasta</code>, <code>.fa</code>, <code>.faa</code>).</p></div>
-      <div class="flag req"><div class="row"><span class="f">-i, --input</span><span class="chip accent">repeatable</span></div><p class="d">Thermo <code>.raw</code> files. Give one <code>-i</code> per file.</p></div>
-      <div class="flag req"><div class="row"><span class="f">-o, --output-dir</span><span class="chip accent">required</span></div><p class="d">Run directory. Created and laid out step by step.</p></div>
+      <div class="flag req"><div class="row"><span class="f">--fasta</span><span class="chip accent">required</span></div><p class="d">The protein sequences of your organism, as a FASTA file (<code>.fasta</code>, <code>.fa</code> or <code>.faa</code>).</p></div>
+      <div class="flag req"><div class="row"><span class="f">-i, --input</span><span class="chip accent">one per file</span></div><p class="d">Your Thermo <code>.raw</code> files. Write <code>-i</code> before each file.</p></div>
+      <div class="flag req"><div class="row"><span class="f">-o, --output-dir</span><span class="chip accent">required</span></div><p class="d">A folder for the results. TARSUS creates it, and each step writes its own subfolder.</p></div>
     </div>
-    <p class="group-label">Optional</p>
+    <p class="group-label">Optional (the default is shown on the right)</p>
     <div class="flags">
-      <div class="flag"><div class="row"><span class="f">--queue</span><span class="chip none">gsla-cpu</span></div><p class="d">LSF queue for every job. Set it to a queue on your cluster.</p></div>
-      <div class="flag"><div class="row"><span class="f">--cds</span><span class="chip none">off</span></div><p class="d">CDS nucleotide FASTA. Turns on the 64 × 19 codon heatmap; without it that figure is skipped with a warning.</p></div>
-      <div class="flag"><div class="row"><span class="f">--msbooster-models</span><span class="chip none">best</span></div><p class="d"><code>best</code> picks online models (needs internet); <code>dia-nn</code> uses local models, offline.</p></div>
-      <div class="flag"><div class="row"><span class="f">--localize-tol</span><span class="chip none">0.01 Da</span></div><p class="d">Step 11 fragment tolerance. 0.01 for Orbitrap MS2; 0.6 for ion-trap MS2.</p></div>
-      <div class="flag"><div class="row"><span class="f">--base-rescore-tol</span><span class="chip none">0.05 Da</span></div><p class="d">Step 9 fragment tolerance for base-peptide rescoring.</p></div>
-      <div class="flag"><div class="row"><span class="f">--memory</span><span class="chip none">32000 MB</span></div><p class="d">Memory for the master job.</p></div>
+      <div class="flag"><div class="row"><span class="f">--queue</span><span class="chip none">gsla-cpu</span></div><p class="d">The cluster queue to send jobs to. <code>gsla-cpu</code> is ours; ask your cluster admin for yours.</p></div>
+      <div class="flag"><div class="row"><span class="f">--cds</span><span class="chip none">off</span></div><p class="d">Gene coding sequences (DNA, FASTA). Needed only for the codon heatmap; without it, that one figure is skipped.</p></div>
+      <div class="flag"><div class="row"><span class="f">--msbooster-models</span><span class="chip none">best</span></div><p class="d"><code>best</code> uses an online prediction service, so the cluster needs internet. <code>dia-nn</code> works offline.</p></div>
+      <div class="flag"><div class="row"><span class="f">--localize-tol</span><span class="chip none">0.01 Da</span></div><p class="d">For check 3: how close a fragment's mass must be to count. Use 0.01 for Orbitrap MS2 and 0.6 for ion-trap MS2.</p></div>
+      <div class="flag"><div class="row"><span class="f">--base-rescore-tol</span><span class="chip none">0.05 Da</span></div><p class="d">The same idea for check 2, where the substituted peptide is compared with the normal one.</p></div>
+      <div class="flag"><div class="row"><span class="f">--memory</span><span class="chip none">32000 MB</span></div><p class="d">Memory for the main job, which starts and watches all the other jobs.</p></div>
     </div>
   </div>
 </section>
@@ -730,27 +758,27 @@ footer p { overflow-wrap: anywhere; }
     <div class="sec-head">
       <p class="eyebrow">Output</p>
       <h2 id="output-title">What you get back</h2>
-      <p>Every step writes its own folder, so a stopped run resumes where it left off. The answer is <code>11_localized/subs_localized.csv</code>.</p>
+      <p>Each step writes its own numbered folder, so if a run stops, the same command picks up where it left off. The file you want is the final table, <code>11_localized/subs_localized.csv</code>. Its most important columns are on the right.</p>
     </div>
     <div class="out-grid">
       <div class="scroll">
 <pre class="tree">out/
-├── 01_mzml/            <span class="c">.mzML files</span>
-├── 02_index/           <span class="c">PepQuery index</span>
-├── 03a_first_pass/     <span class="c">FragPipe first pass</span>
-├── 03b_candidates/     <span class="c">variant peptides</span>
-├── 03c_second_pass/    <span class="c">FragPipe second pass</span>
-├── 04_psm_input/       <span class="c">PepQuery input</span>
-├── 05_pepquery/        <span class="c">variant validation</span>
-├── 06_aggregated/      <span class="c">merged results + ions</span>
-├── 07_analyze/         <span class="c">subs.ipc</span>
-├── 08_base_input/      <span class="c">base rescoring input</span>
-├── 09_pepquery_base/   <span class="c">base rescoring</span>
-├── 10_aggregated_base/ <span class="c">merged base results</span>
+├── 01_mzml/            <span class="c">raw files in an open format</span>
+├── 02_index/           <span class="c">spectrum index</span>
+├── 03a_first_pass/     <span class="c">first search: normal peptides</span>
+├── 03b_candidates/     <span class="c">substituted peptides to look for</span>
+├── 03c_second_pass/    <span class="c">second search: substituted peptides</span>
+├── 04_psm_input/       <span class="c">hits with their spectra</span>
+├── 05_pepquery/        <span class="c">check 1</span>
+├── 06_aggregated/      <span class="c">check 1, collected</span>
+├── 07_analyze/         <span class="c">substitution table (subs.ipc)</span>
+├── 08_base_input/      <span class="c">input for check 2</span>
+├── 09_pepquery_base/   <span class="c">check 2</span>
+├── 10_aggregated_base/ <span class="c">check 2, collected</span>
 ├── 11_localized/       <span class="fin">subs_localized.csv  FINAL</span>
 ├── 12_visualize/       <span class="c">figures</span>
-├── provenance.json     <span class="c">git commit + arguments</span>
-└── master.log          <span class="c">step-by-step progress</span></pre>
+├── provenance.json     <span class="c">code version + your command</span>
+└── master.log          <span class="c">progress, step by step</span></pre>
       </div>
       <div>
         <div class="table-box">
@@ -758,17 +786,17 @@ footer p { overflow-wrap: anywhere; }
             <table class="cols">
               <thead><tr><th>column</th><th>meaning</th><th>example</th></tr></thead>
               <tbody>
-                <tr><td>dependent</td><td>the substituted peptide</td><td>VGVNDFGR</td></tr>
-                <tr><td>base</td><td>the unsubstituted reference peptide</td><td>VGVNGFGR</td></tr>
-                <tr><td>origin</td><td>encoded residue, known from the reference</td><td>G</td></tr>
-                <tr><td>destination</td><td>incorporated residue, seen by mass (I and L as <code>I/L</code>)</td><td>D</td></tr>
-                <tr><td>misProt</td><td>substitution position in protein coordinates</td><td>9</td></tr>
-                <tr><td>dpbp</td><td>log10(variant / base peptide intensity)</td><td>-2.60</td></tr>
+                <tr><td>dependent</td><td>the substituted peptide that was found</td><td>VGVNDFGR</td></tr>
+                <tr><td>base</td><td>the normal peptide, as the gene encodes it</td><td>VGVNGFGR</td></tr>
+                <tr><td>origin</td><td>the amino acid the gene encodes at that spot</td><td>G</td></tr>
+                <tr><td>destination</td><td>the amino acid actually found there (I and L reported as <code>I/L</code>)</td><td>D</td></tr>
+                <tr><td>misProt</td><td>where the change sits in the protein, counted from 0 (9 is residue 10)</td><td>9</td></tr>
+                <tr><td>dpbp</td><td>abundance of the substituted peptide versus the normal one, as log10 of the ratio (-2.60 is about 0.25%)</td><td>-2.60</td></tr>
               </tbody>
             </table>
           </div>
         </div>
-        <p class="note">Example row from the GAPDH run. 73 columns in all, each documented in <a href="https://github.com/pilpelab/TARSUS/blob/master/docs/SUBS-SCHEMA.md">docs/SUBS-SCHEMA.md</a>.</p>
+        <p class="note"><span>The example is one row from the purified GAPDH run. The table has 73 columns in all, each explained in <a href="https://github.com/pilpelab/TARSUS/blob/master/docs/SUBS-SCHEMA.md">docs/SUBS-SCHEMA.md</a>.</span></p>
       </div>
     </div>
 
@@ -777,32 +805,32 @@ footer p { overflow-wrap: anywhere; }
         <div class="plate"><a href="img/protein_burden.png"><img src="img/protein_burden.png" alt="Bar chart: 48 localized substitutions across 3 proteins; GAPDH carries 46." width="1500" height="450" loading="lazy"></a></div>
         <figcaption>
           <span class="ttl">Protein burden <span class="chip warn">check this first</span> <code>protein_burden.png</code></span>
-          <p>Which proteins carry the substitutions. Here 46 of 48 sit on GAPDH (<code>ENSP00000229239.5</code>), as expected for a purified protein.</p>
+          <p>Which proteins carry the substitutions. Look at it first: in a purified-protein sample, nearly all should sit on that one protein. Here 46 of 48 are on GAPDH (<code>ENSP00000229239.5</code>).</p>
         </figcaption>
       </figure>
       <figure class="fig">
         <div class="plate"><a href="img/top_substitutions.png"><img src="img/top_substitutions.png" alt="Bar chart of the most frequent substitutions; G to D and S to N lead with 5 each." width="1452" height="706" loading="lazy"></a></div>
         <figcaption>
           <span class="ttl">Top substitutions <code>top_substitutions.png</code></span>
-          <p>Most frequent origin → destination pairs. G→D and S→N lead with 5 each, then M→T with 4.</p>
+          <p>The most common changes, from the encoded amino acid to the one found. Here G→D and S→N lead with 5 each, then M→T with 4.</p>
         </figcaption>
       </figure>
       <figure class="fig">
         <div class="plate"><a href="img/substitution_heatmap.png"><img src="img/substitution_heatmap.png" alt="20 by 19 substitution heatmap of origin by destination residue." width="1509" height="1607" loading="lazy"></a></div>
         <figcaption>
           <span class="ttl">Substitution matrix <code>substitution_heatmap.png</code></span>
-          <p>Fixed 20 × 19 grid: origin residue (I and L separate) by destination (I/L merged). Empty cells stay in place, so runs compare cell for cell.</p>
+          <p>Every encoded amino acid against every amino acid found. I and L are separate as encoded but merged as found, because mass cannot tell them apart. The grid always has the same 20 × 19 shape, empty cells included, so two runs can be compared cell by cell.</p>
         </figcaption>
       </figure>
       <figure class="fig tall">
         <div class="plate"><a href="img/sixty_twenty.png"><img src="img/sixty_twenty.png" alt="64 by 19 codon heatmap: every codon by destination residue." width="877" height="2012" loading="lazy"></a></div>
         <figcaption>
           <span class="ttl">Codon view <span class="chip none">needs --cds</span> <code>sixty_twenty.png</code></span>
-          <p>All 64 codons by 19 destination classes. An engineered tRNA reads one codon, so this is where a mistranslation signal shows up.</p>
+          <p>Each substitution traced back to its codon in the gene: 64 codons against 19 amino acids found. If errors come from one codon (for example an engineered tRNA that misreads it), they show up in that codon's row.</p>
         </figcaption>
       </figure>
     </div>
-    <p class="note">Figures from the human GAPDH purified-protein run (Step 12 output, unedited).
+    <p class="note">All four figures come straight from the purified GAPDH run (step 12), unedited.
       <a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f"><svg><use href="#i-commit"/></svg>616275f</a></p>
   </div>
 </section>
@@ -812,32 +840,33 @@ footer p { overflow-wrap: anywhere; }
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Validation</p>
-      <h2 id="val-title">Checked against the reference and the published lists</h2>
-      <p>Each number names the commit that produced it.</p>
+      <h2 id="val-title">Does it give the right answer?</h2>
+      <p>Two comparisons: with the original pipeline from the paper (same data in, same answer out?), and with the substituted peptides the paper published.</p>
     </div>
     <div class="val">
 
       <div class="vcard">
-        <div class="vcard-head"><h3>Reproduces the reference pipeline</h3><span class="chip ok"><svg><use href="#i-check"/></svg>2 of 2 organisms</span></div>
+        <div class="vcard-head"><h3>Same answer as the original pipeline</h3><span class="chip ok"><svg><use href="#i-check"/></svg>human and <i>E. coli</i></span></div>
         <div class="vrows">
           <div class="vrow">
-            <div class="top"><span class="what">Human · GAPDH sample</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/d3d43ff"><svg><use href="#i-commit"/></svg>d3d43ff</a></div>
-            <div class="big">100%<small>substitution + position</small></div>
-            <p class="d">on all 166 spectra both pipelines report, full human proteome, 15 raw fractions.</p>
+            <div class="top"><span class="what">Human · purified GAPDH</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f"><svg><use href="#i-commit"/></svg>616275f</a></div>
+            <div class="big">100%<small>same change, same position</small></div>
+            <p class="d">for the 159 substituted peptides that both pipelines find (15 raw files, searched against all human proteins).
+              <span class="tipwrap"><button type="button" class="tip" aria-label="Why some peptides are found by only one pipeline">?</button><span class="pop">The original finds 195 different substituted peptides and TARSUS finds 209, counted as candidates before the last check. Almost every peptide found by only one side rests on a single spectrum (34 of 36 and 48 of 50): borderline calls that the version of the search software (FragPipe) moves across the cutoff. Three of them (two from the original, one from TARSUS) come from two spectra that the pipelines read with the change on different cysteines of IISNASCTTNCLAPLAK. Both places give the same mass; the last check exists for this case and reports a change only when one residue clearly fits best.</span></span></p>
             <div class="mini">
-              <div><div class="k">unique spectra</div><div class="v">233 / 233</div></div>
-              <div><div class="k">score nulls</div><div class="v">0</div></div>
-              <div><div class="k">run time</div><div class="v">2 h 23 min</div></div>
+              <div><div class="k">peptides, original</div><div class="v">195</div></div>
+              <div><div class="k">peptides, TARSUS</div><div class="v">209</div></div>
+              <div><div class="k">found by both</div><div class="v">159</div></div>
             </div>
           </div>
           <div class="vrow">
-            <div class="top"><span class="what"><i>E. coli</i> · EVpar sample</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/d3d43ff"><svg><use href="#i-commit"/></svg>d3d43ff</a></div>
+            <div class="top"><span class="what"><i>E. coli</i> · K12 lysate (EVpar)</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/d3d43ff"><svg><use href="#i-commit"/></svg>d3d43ff</a></div>
             <div class="big">3,922<small>rows identical</small></div>
-            <p class="d">Step 7 run on the reference run's own search output: same table both ways.
-              <span class="tipwrap"><button type="button" class="tip" aria-label="Why on the reference's own search output">?</button><span class="pop">Holding the search output fixed removes the search-engine version from the comparison, so any difference left would be TARSUS code. None is left.</span></span></p>
+            <p class="d">Both pipelines built the substitution table (step 7) from the same search results, and the two tables match row for row.
+              <span class="tipwrap"><button type="button" class="tip" aria-label="Why start from the same search results">?</button><span class="pop">Giving both pipelines the same search results takes the search software out of the comparison, so any difference left would be a TARSUS error. There is none.</span></span></p>
             <div class="mini">
-              <div><div class="k">missing</div><div class="v">0</div></div>
-              <div><div class="k">extra</div><div class="v">0</div></div>
+              <div><div class="k">only in original</div><div class="v">0</div></div>
+              <div><div class="k">only in TARSUS</div><div class="v">0</div></div>
               <div><div class="k">rows</div><div class="v">3,922</div></div>
             </div>
           </div>
@@ -846,48 +875,49 @@ footer p { overflow-wrap: anywhere; }
 
       <div class="vcard">
         <div class="vcard-head">
-          <h3>Recovers the published lists
-            <span class="tipwrap"><button type="button" class="tip" aria-label="Which published lists">?</button><span class="pop">Supplementary Table 14 of the Nature 2026 study: the final substituted peptides for four purified proteins. Unit: unique substituted peptide, Leu counted as Ile.</span></span>
+          <h3>Finds the peptides published in the paper
+            <span class="tipwrap"><button type="button" class="tip" aria-label="Which published peptides">?</button><span class="pop">The paper's Supplementary Table 14 lists the final substituted peptides for four purified proteins. Each peptide is counted once, and L is counted as I because mass cannot tell them apart.</span></span>
           </h3>
-          <span class="row"><span class="chip warn">85% after localization</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f"><svg><use href="#i-commit"/></svg>616275f</a></span>
+          <span class="row"><span class="chip warn">85% in the final table</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/616275f"><svg><use href="#i-commit"/></svg>616275f</a></span>
         </div>
-        <div class="bar-legend"><span><i class="l7"></i>found by Step 7</span><span><i class="l11"></i>kept after Step 11 localization (green: all kept, yellow: some lost)</span></div>
+        <div class="bar-legend"><span><i class="l7"></i>found as a candidate (step 7)</span><span><i class="l11"></i>still there in the final table, after check 3 (green: none lost, yellow: some lost)</span></div>
         <div class="bars" role="table" aria-label="Published peptides recovered per protein">
           <div class="bar-row" role="row">
             <span class="name" role="cell">GAPDH<small>38 published</small></span>
-            <span class="track" role="cell" aria-label="Step 7 34 of 38, Step 11 26 of 38"><span class="s7" style="width:89.47%"></span><span class="s11 warn" style="width:68.42%"></span></span>
+            <span class="track" role="cell" aria-label="candidates 34 of 38, final table 26 of 38"><span class="s7" style="width:89.47%"></span><span class="s11 warn" style="width:68.42%"></span></span>
             <span class="val-n" role="cell">34/38<small>26/38</small></span>
           </div>
           <div class="bar-row" role="row">
             <span class="name" role="cell">Hemoglobin<small>60 published</small></span>
-            <span class="track" role="cell" aria-label="Step 7 58 of 60, Step 11 53 of 60"><span class="s7" style="width:96.67%"></span><span class="s11 warn" style="width:88.33%"></span></span>
+            <span class="track" role="cell" aria-label="candidates 58 of 60, final table 53 of 60"><span class="s7" style="width:96.67%"></span><span class="s11 warn" style="width:88.33%"></span></span>
             <span class="val-n" role="cell">58/60<small>53/60</small></span>
           </div>
           <div class="bar-row" role="row">
             <span class="name" role="cell">PARK7<small>27 published</small></span>
-            <span class="track" role="cell" aria-label="Step 7 27 of 27, Step 11 23 of 27"><span class="s7" style="width:100%"></span><span class="s11 warn" style="width:85.19%"></span></span>
+            <span class="track" role="cell" aria-label="candidates 27 of 27, final table 23 of 27"><span class="s7" style="width:100%"></span><span class="s11 warn" style="width:85.19%"></span></span>
             <span class="val-n" role="cell">27/27<small>23/27</small></span>
           </div>
           <div class="bar-row" role="row">
             <span class="name" role="cell">PRDX6<small>27 published</small></span>
-            <span class="track" role="cell" aria-label="Step 7 27 of 27, Step 11 27 of 27"><span class="s7" style="width:100%"></span><span class="s11 ok" style="width:100%"></span></span>
+            <span class="track" role="cell" aria-label="candidates 27 of 27, final table 27 of 27"><span class="s7" style="width:100%"></span><span class="s11 ok" style="width:100%"></span></span>
             <span class="val-n" role="cell">27/27<small>27/27</small></span>
           </div>
           <div class="bar-row bar-total" role="row">
             <span class="name" role="cell">All four<small>152 published</small></span>
-            <span class="track" role="cell" aria-label="Step 7 146 of 152, Step 11 129 of 152"><span class="s7" style="width:96.05%"></span><span class="s11 warn" style="width:84.87%"></span></span>
+            <span class="track" role="cell" aria-label="candidates 146 of 152, final table 129 of 152"><span class="s7" style="width:96.05%"></span><span class="s11 warn" style="width:84.87%"></span></span>
             <span class="val-n" role="cell">146/152<small>129/152</small></span>
           </div>
         </div>
         <p class="note">
-          <span class="chip none long">24 extra peptides not in the published lists</span>
-          <span class="tipwrap"><button type="button" class="tip" aria-label="Where the localization losses come from">?</button><span class="pop">Of the 17 lost at Step 11: 8 localize at 0.05 Da but not at the 0.01 Da default, 4 fail localization at any tolerance, 5 have no base-peptide score. These runs predate two later changes (base rescoring at 0.05 Da, a Step 7 ion-count fix), so current code may move these numbers slightly.</span></span>
+          <span class="chip warn long">17 candidates lost in the final checks</span>
+          <span class="tipwrap"><button type="button" class="tip" aria-label="Why 17 candidates are lost">?</button><span class="pop">Why 17 of the 146 candidates do not reach the final table: 8 would pass with a looser fragment tolerance (0.05 Da instead of the default 0.01 Da), 4 cannot be pinned to one residue at any tolerance, and 5 could not be scored against their normal peptide. These runs were made before two later fixes, so the current code may change these numbers slightly.</span></span>
+          <span class="chip none long">24 more peptides that the paper does not list</span>
         </p>
         <div class="callout">
           <span class="k">27/27</span>
           <span class="txt">
-            <span><b>PARK7, exact:</b> given the published study's own Step 7 output, TARSUS Steps 8-11 reproduce its published list with no extra peptides.</span>
-            <span class="row"><span class="chip ok"><svg><use href="#i-check"/></svg>0 extra</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/ac166f9" title="Base rescoring at 0.05 Da became the default in this commit"><svg><use href="#i-commit"/></svg>ac166f9</a></span>
+            <span><b>PARK7, exact:</b> starting from the paper's own candidate table (its step 7 output), TARSUS checks 2 and 3 (steps 8 to 11) give back exactly the 27 published peptides: none missing, none extra.</span>
+            <span class="row"><span class="chip ok"><svg><use href="#i-check"/></svg>0 extra</span><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/ac166f9" title="The code version where the 0.05 Da tolerance for check 2 became the default"><svg><use href="#i-commit"/></svg>ac166f9</a></span>
           </span>
         </div>
       </div>
@@ -896,13 +926,13 @@ footer p { overflow-wrap: anywhere; }
         <div class="vcard-head"><h3>When a run goes wrong</h3></div>
         <div class="eng">
           <div class="item"><div class="h"><svg><use href="#i-resume"/></svg>Run it again</div><p>Rerun the same command. Finished steps are skipped and the run picks up where it stopped.</p></div>
-          <div class="item"><div class="h"><svg><use href="#i-redo"/></svg>Crashed jobs retry</div><p>A cluster job that dies at launch (exit 255) is resubmitted by LSF instead of failing the run, up to your cluster's requeue limit (5 on ours).</p><span class="row"><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/f13740f"><svg><use href="#i-commit"/></svg>f13740f</a></span></div>
-          <div class="item"><div class="h"><svg><use href="#i-tag"/></svg>Version on file</div><p>Each run saves the code version and the exact command in <code>provenance.json</code>, so any result can be traced back and rerun.</p></div>
-          <div class="item"><div class="h"><svg><use href="#i-bug"/></svg>Tell us</div><p>Open an issue with your command, the error and the end of <code>master.log</code>. We read them.</p><span class="row"><a class="commit" href="https://github.com/pilpelab/TARSUS/issues/new?title=Bug%3A%20&amp;body=%2A%2AWhat%20I%20ran%2A%2A%0A%28the%20tarsus%20command%2C%20with%20paths%20shortened%29%0A%0A%2A%2AWhat%20happened%2A%2A%0A%28the%20error%2C%20or%20the%20step%20that%20failed%29%0A%0A%2A%2ATARSUS%20version%2A%2A%0A%28git_sha%20from%20%3Coutput-dir%3E/provenance.json%29%0A%0A%2A%2ALast%2030%20lines%20of%20%3Coutput-dir%3E/master.log%2A%2A%0A%60%60%60%0Apaste%20here%0A%60%60%60%0A"><svg><use href="#i-bug"/></svg>Report a bug</a></span></div>
+          <div class="item"><div class="h"><svg><use href="#i-redo"/></svg>Crashed jobs retry</div><p>If a cluster job crashes as it starts, the cluster restarts it instead of stopping the whole run, up to your cluster's retry limit (5 on ours).</p><span class="row"><a class="commit" href="https://github.com/pilpelab/TARSUS/commit/f13740f"><svg><use href="#i-commit"/></svg>f13740f</a></span></div>
+          <div class="item"><div class="h"><svg><use href="#i-tag"/></svg>Version on file</div><p>Each run saves the code version and your exact command in <code>provenance.json</code>, so any result can be traced back and run again.</p></div>
+          <div class="item"><div class="h"><svg><use href="#i-bug"/></svg>Tell us</div><p>Open an issue on GitHub with your command, the error and the last lines of <code>master.log</code>. We read them.</p><span class="row"><a class="commit" href="https://github.com/pilpelab/TARSUS/issues/new?title=Bug%3A%20&amp;body=%2A%2AWhat%20I%20ran%2A%2A%0A%28the%20tarsus%20command%2C%20with%20paths%20shortened%29%0A%0A%2A%2AWhat%20happened%2A%2A%0A%28the%20error%2C%20or%20the%20step%20that%20failed%29%0A%0A%2A%2ATARSUS%20version%2A%2A%0A%28git_sha%20from%20%3Coutput-dir%3E/provenance.json%29%0A%0A%2A%2ALast%2030%20lines%20of%20%3Coutput-dir%3E/master.log%2A%2A%0A%60%60%60%0Apaste%20here%0A%60%60%60%0A"><svg><use href="#i-bug"/></svg>Report a bug</a></span></div>
         </div>
       </div>
 
-      <p class="note">Benchmark data: <a href="https://doi.org/10.1038/s41586-026-11124-z">Nature 2026, doi:10.1038/s41586-026-11124-z</a>, Supplementary Table 14.</p>
+      <p class="note"><span>Benchmark data: <a href="https://doi.org/10.1038/s41586-026-11124-z">Nature 2026, doi:10.1038/s41586-026-11124-z</a>, Supplementary Table 14.</span></p>
     </div>
   </div>
 </section>
@@ -912,23 +942,23 @@ footer p { overflow-wrap: anywhere; }
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Get it running</p>
-      <h2 id="run-title">Clone it, then let your coding agent set it up</h2>
-      <p>The repository carries a setup guide written for coding agents such as Claude Code and Codex. It checks your cluster first and asks before every install.</p>
+      <h2 id="run-title">Download it, then let an AI coding assistant set it up</h2>
+      <p>The code comes with a setup guide written for AI coding assistants such as Claude Code or Codex. The assistant checks your cluster first and asks you before it installs anything. Not sure your cluster qualifies? Show this list to your cluster admin.</p>
     </div>
     <div class="reqs" aria-label="Requirements">
       <span class="chip accent">Linux x86_64</span>
       <span class="chip accent">LSF (bsub)</span>
       <span class="chip accent">shared filesystem</span>
       <span class="chip accent">uv + Python 3.11</span>
-      <span class="chip warn long">MSFragger 4.4.1 + IonQuant 1.11.20: you download</span>
+      <span class="chip warn long">MSFragger 4.4.1 + IonQuant 1.11.20: you download these</span>
     </div>
     <div class="paths">
       <div class="panel">
-        <h3>With a coding agent</h3>
+        <h3>With an AI coding assistant</h3>
         <ol class="steps">
-          <li><div class="b"><b>Clone the repository</b><code class="inline-code">git clone https://github.com/pilpelab/TARSUS.git</code></div></li>
-          <li><div class="b"><b>Download the two licensed tools</b><span>Accept the academic license at <a href="https://msfragger.nesvilab.org">msfragger.nesvilab.org</a>, then put the files here:</span><code class="inline-code">tools/_downloads/MSFragger-4.4.1.zip</code><code class="inline-code">tools/_downloads/IonQuant-1.11.20.jar</code></div></li>
-          <li><div class="b"><b>Open your agent in the repository and say</b><span class="say">set up TARSUS</span><span>It follows <a href="https://github.com/pilpelab/TARSUS/blob/master/.agents/skills/tarsus-setup/SKILL.md">the setup guide</a>: preflight, install, tool check, first run.</span></div></li>
+          <li><div class="b"><b>Download the code</b><code class="inline-code">git clone https://github.com/pilpelab/TARSUS.git</code></div></li>
+          <li><div class="b"><b>Download the two licensed tools</b><span>They are free for academic use. Accept the license at <a href="https://msfragger.nesvilab.org">msfragger.nesvilab.org</a>, then put the files here:</span><code class="inline-code">tools/_downloads/MSFragger-4.4.1.zip</code><code class="inline-code">tools/_downloads/IonQuant-1.11.20.jar</code></div></li>
+          <li><div class="b"><b>Open your assistant in the TARSUS folder and say</b><span class="say">set up TARSUS</span><span>It follows <a href="https://github.com/pilpelab/TARSUS/blob/master/.agents/skills/tarsus-setup/SKILL.md">the setup guide</a>: it checks your cluster, installs, tests each tool, then starts a first run.</span></div></li>
         </ol>
       </div>
       <div class="code-card">
@@ -947,7 +977,7 @@ uv run tarsus run --fasta proteome.fasta \
   -i run1.raw -i run2.raw \
   -o out/ --queue &lt;your-queue&gt;
 
-bjobs                 <span class="c"># master job status</span>
+bjobs                 <span class="c"># is the main job running?</span>
 tail -f out/master.log  <span class="c"># ends with: DONE: Pipeline complete.</span></pre>
         </div>
       </div>
@@ -1029,34 +1059,15 @@ tail -f out/master.log  <span class="c"># ends with: DONE: Pipeline complete.</s
   document.addEventListener("click", function () { closeAll(null); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(null); });
 
-  // Pipeline step detail.
-  var STEPS = {
-    "1": ["Convert", "PREPARE", "Each Thermo .raw file becomes .mzML, one cluster job per file.", "ThermoRawFileParser"],
-    "2": ["Index spectra", "PREPARE", "Builds a PepQuery index of the original mzML files, so later steps can address any spectrum as file:scan:charge.", "PepQuery"],
-    "3a": ["First pass", "SEARCH", "A standard database search of your reference proteome. Every peptide it identifies seeds the variant library.", "FragPipe (MSFragger, MSBooster)"],
-    "3b": ["In-silico mutagenesis", "SEARCH", "Every peptide the first pass identified becomes all of its allowed single amino acid variants, and those variants become the second-pass search database. You don't supply a candidate list; it comes from what your first pass found.", "TARSUS (Python), with a configurable substitution exclusion matrix"],
-    "3c": ["Second pass", "SEARCH", "Searches the spectra against the variant candidates, reusing the first pass's mass calibration.", "FragPipe (MSFragger)"],
-    "4": ["Extract PSMs", "VALIDATE", "Turns each second-pass match into a pair: the variant peptide and the exact spectrum it was found on.", "TARSUS (Python)"],
-    "5": ["Variant validation", "VALIDATE", "PepQuery tests each variant match against the reference database on its own spectrum. Runs as many small cluster jobs.", "PepQuery"],
-    "6": ["Aggregate", "VALIDATE", "Merges the PepQuery results and extracts the matched fragment ions for every spectrum.", "PepQuery outputs, PDV"],
-    "7": ["Substitution table", "ANALYZE", "Keeps confident variant matches whose substituted site is covered by fragment ions, joins first and second pass, and computes dpbp. Writes subs.ipc.", "TARSUS (Python)"],
-    "8": ["Base inputs", "BASE CHECK", "For each variant spectrum, builds copies carrying the unsubstituted (base) peptide's precursor mass, over every Met oxidation and Cys carbamidomethylation state.", "TARSUS (Python)"],
-    "9": ["Base rescoring", "BASE CHECK", "PepQuery scores the same spectra against the base peptide. A variant is kept later only if it explains its spectrum better than the base peptide. Fragment tolerance 0.05 Da by default.", "PepQuery"],
-    "10": ["Aggregate base", "BASE CHECK", "Merges the base rescoring results.", "PepQuery outputs"],
-    "11": ["Localize", "LOCALIZE", "Keeps a substitution only if the variant outscores its base peptide and PyAscore places the mass shift at the expected residue, ahead of the next-best site. Writes the final subs_localized.csv.", "PyAscore"],
-    "12": ["Figures", "REPORT", "Substitution matrix, codon heatmap (with --cds), protein burden, top substitutions, abundance distribution.", "matplotlib, seaborn"]
-  };
+  // Pipeline: a box highlights its step in the list below and scrolls to it.
   var nodes = document.querySelectorAll(".pipe-svg .node");
+  var items = document.querySelectorAll(".step-list li");
   function select(id) {
-    var s = STEPS[id];
-    if (!s) return;
-    document.getElementById("sd-num").textContent = id;
-    document.getElementById("sd-name").textContent = s[0];
-    document.getElementById("sd-stage").textContent = s[1];
-    document.getElementById("sd-text").textContent = s[2];
-    document.getElementById("sd-tool").innerHTML = "<b>Runs:</b> ";
-    document.getElementById("sd-tool").appendChild(document.createTextNode(s[3]));
+    var target = document.getElementById("step-" + id);
+    if (!target) return;
+    items.forEach(function (li) { li.classList.toggle("sel", li === target); });
     nodes.forEach(function (n) { n.setAttribute("aria-pressed", String(n.getAttribute("data-step") === id)); });
+    target.scrollIntoView({ block: "nearest" });
   }
   nodes.forEach(function (n) {
     n.addEventListener("click", function () { select(n.getAttribute("data-step")); });
