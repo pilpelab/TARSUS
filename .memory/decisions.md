@@ -310,3 +310,23 @@ Partner setup: `.agents/skills/tarsus-setup/SKILL.md` (preflight with pass condi
 **Tests:** `tests/unit/test_orchestration.py`: the queue reaches each of the 7 submitting steps; `None` leaves each default; every steps module that calls `submit_bsub` is covered (catches a future submitting step); argv parse. `tests/unit/test_cli_run.py`: flag reaches master argv, master bsub and provenance; default sends `gsla-cpu`; CLI argv round-trips. 11 red on the old code. Suite 415 passed, ruff and mypy clean. Commit `350516c`; independent review traced all 8 `submit_bsub` call sites.
 
 **Sentinels for existing outputs:** none. Only `cli.py` and `orchestration.py` changed and neither is in `provenance.STEP_SOURCES`; the queue does not change results.
+
+---
+
+## D-082 (2026-11-25): the showcase page is written for biologists; developer content leaves it
+
+**Context:** Slava read `site/` on his phone (2026-11-24) and asked: which tests; whether "E. coli and human GAPDH" meant recombinant GAPDH made in E. coli; whether 166/233 was his pipeline's number or an improvement; whether TARSUS reads timsTOF (Liz had said so). Every question came from copy that assumed the reader knew the project.
+
+**Decision (Bar):** biologists are the audience. Every line must be understandable on its own; developer-only content does not belong on the page. Changes in `site/index.html` (branch `site-plain-language`): the "415 tests" stat card is removed and replaced by the E. coli 3,922/3,922 identical-table card (d3d43ff); tooltips name the two datasets separately (E. coli K12 lysate EVpar; purified human GAPDH) and say 233 = 233 is a reproduction, not an improvement; the three checks (real match, beats the normal peptide, one position) are shown as cards; all 14 steps are always visible as a list (a diagram box highlights its step) instead of a click-only detail box; diagram boxes renamed (List matches, Check 1/2/3, Collect, Prepare); "Reads Thermo .raw only" now says timsTOF is not supported; the 14 excluded substitutions are explained (a common modification has the same or almost the same mass); `misProt` is described as counted from 0 (9 = GAPDH G10); a one-line note explains the commit chips. Commit chips stay (D-079).
+
+**Evidence:** headless Chrome renders at 1280 and 390 px; HTML tag balance and unique ids checked; a scripted click on box 9 and Enter on box 11 leave only `step-11` selected and both box-11 nodes pressed.
+
+---
+
+## D-083 (2026-12-07): the page compares with the original pipeline by unique peptides, from run 616275f
+
+**Context:** Slava (2026-11-25): "users would mostly care about the unique peptides rather than spectra". The page's GAPDH comparison (233 = 233 spectra, 166/166 same call) came from the `d3d43ff` run (2026-07-24), whose output directory no longer exists; only a decoy-filtered copy of its Step 7 table survives (`.scratch/qc-recovered/docs/qc-history/subs/homs_24814.ipc`, from git `3e1944d`, 232 spectra).
+
+**Decision (Bar):** every GAPDH comparison number on `site/index.html` comes from run `616275f` (`output/2026-11-05-d073/gapdh_24814/07_analyze/subs.ipc`, the run the page already cites for the example peptide, the ST14 card and the figures), counted as unique substituted peptides, I/L-normalised, at Step 7 (candidates). Hero banner and first stat card: 159/159. Validation row: 195 original, 209 TARSUS, 159 both, 100% same change and position; tooltip says the one-sided peptides are almost all single-spectrum (34 of 36, 48 of 50) and that 209 vs 195 is not a gain. The run-time card (2 h 23 min) and the E. coli card keep `d3d43ff`.
+
+**Evidence:** `scripts/compare_with_original.py` (default paths = this comparison): peptides 195 / 209 / 159, same call 159/159; spectra 233 / 240 / 174, same call 172/174 (the 2 put C>A and C>T on the other cysteine of IISNASCTTNCLAPLAK, pos 10 vs 6; this yields 2 original-only and 1 TARSUS-only peptide, IISNASTTTNCLAPLAK being found by both on different spectra). On the recovered `d3d43ff` table the same script gives spectra 166/166 same call (matches the July QC) and peptides 195 / 199 / 155, 155/155. Headless renders at 1280 and 390 px; tag balance and unique ids checked.
