@@ -495,3 +495,19 @@ was right — the colleague's tree has the whole counterpart experiment, incl.
 **What happened:** checking the restored PDV jar against its pinned sha256, the hash of `git show 3c86293:tools/PDV-2.1.2/PDV-2.1.2.jar` did not match, although the blob was right. The RTK hook rewrites `git show` output.
 
 **Correct approach:** compare binaries with `rtk proxy git cat-file blob <sha> | sha256sum` or `git hash-object <file>`, never through a rewritten command.
+
+### 2026-11-25: page copy written from the developer's side confused the first biologist who read it
+
+**What happened:** Slava (a co-author) could not tell which tests the page meant, read "E. coli and human GAPDH" as one recombinant sample, and could not tell whether 166/233 was a reproduction or an improvement.
+
+**Why:** the copy used project-internal words (golden outputs, reference run, both pipelines, Step 7/11, score nulls) and hid the explanations in tooltips that cover the text on a phone.
+
+**Correct approach:** write each visible line so a biologist understands it without the tooltip; name each dataset fully every time; say plainly whether a number is a reproduction or a gain; keep developer facts (test counts, null counts) off pages for users. `site/index.html`, D-082.
+
+### 2026-12-07: a number on the page outlived the run that produced it
+
+**What happened:** Slava asked for the GAPDH comparison by unique peptides. The page's 233/166 spectrum numbers came from the `d3d43ff` run, whose output had been deleted in a cleanup, and the script that produced last week's peptide numbers lived in a session scratchpad that was cleared before the page edit.
+
+**Why:** the page cited a run without keeping its tables, and the comparison was a one-off script outside the repo.
+
+**Correct approach:** a number shown on the page must be reproducible from the repo: its source run stays on disk (or its tables are kept), and the comparison is a script in `scripts/` (`scripts/compare_with_original.py`, `scripts/compare_with_paper_st14.py`) with default paths for the cited run. When switching what the page cites, cite one run for all numbers of the same kind.
