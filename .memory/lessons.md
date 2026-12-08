@@ -511,3 +511,17 @@ was right — the colleague's tree has the whole counterpart experiment, incl.
 **Why:** the page cited a run without keeping its tables, and the comparison was a one-off script outside the repo.
 
 **Correct approach:** a number shown on the page must be reproducible from the repo: its source run stays on disk (or its tables are kept), and the comparison is a script in `scripts/` (`scripts/compare_with_original.py`, `scripts/compare_with_paper_st14.py`) with default paths for the cited run. When switching what the page cites, cite one run for all numbers of the same kind.
+
+### 2026-12-07: a failed Pages deploy is a GitHub race, and "Re-run failed jobs" makes it worse
+
+**What happened:** after PR #6 merged, `actions/deploy-pages` failed 5 of 6 times: "No artifacts named github-pages" (the artifact existed a minute later), once "Deployment failed, try again later", and once, after `gh run rerun --failed`, "Multiple artifacts named github-pages".
+
+**Why:** open GitHub bug (actions/deploy-pages #451, #458): when upload and deploy run in the same job, the artifact lookup can come back empty right after upload. Re-running only the failed job uploads a second artifact with the same name, which the deploy step rejects.
+
+**Correct approach:** start a fresh run with `gh workflow run pages.yml -R pilpelab/TARSUS --ref master` (as pilpelab), never `gh run rerun --failed`; repeat until it succeeds, then check the live page with `curl` against `site/index.html`. A lasting fix would split `pages.yml` into separate build and deploy jobs (the delay between jobs avoids the race); not done.
+
+### 2026-12-08: follow-up - pages.yml now uploads and deploys in separate jobs
+
+**What changed:** `.github/workflows/pages.yml` has a `build` job (checkout, configure-pages, upload-pages-artifact) and a `deploy` job (`needs: build`, deploy-pages). Starting the second job takes a new runner, which gives GitHub time to list the artifact.
+
+**Correct approach now:** if a deploy still fails, "Re-run failed jobs" (or `gh run rerun --failed`) is safe: it re-runs only `deploy` and reuses the artifact from `build`. The warning in the 2026-12-07 entry applied to the old one-job layout.

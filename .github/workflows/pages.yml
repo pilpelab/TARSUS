@@ -20,17 +20,26 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Upload and deploy run as separate jobs. In one job, deploy-pages can look
+# up the artifact before GitHub lists it and fail with "No artifacts named
+# github-pages" (actions/deploy-pages#451, #458). If a deploy still fails,
+# "Re-run failed jobs" re-runs only deploy and reuses the uploaded artifact.
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
